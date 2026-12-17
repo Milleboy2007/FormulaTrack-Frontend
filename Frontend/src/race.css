@@ -1,0 +1,67 @@
+:root{--red:#ff261b;--edge:#303135;--metal:#16171b;--type:'Barlow Condensed',sans-serif;--code:'Consolas','Liberation Mono',monospace;color-scheme:dark}
+body,.app,:root{background:#0c0d10;color:#f6f6f6}
+.header{background:#101115;border-bottom:1px solid #2d2d30;height:70px}
+.brand{gap:12px;letter-spacing:-.5px;font-size:29px}.brand-red,.text-link,.control-label svg,footer b span{color:var(--red)}
+.speedmark,.pass-id i{display:inline-block;width:35px;height:19px;background:linear-gradient(90deg,var(--red) 10%,transparent 10% 18%,var(--red) 18% 38%,transparent 38% 46%,var(--red) 46%);transform:skew(-28deg)}
+.nav button{color:#c4c4c8;font:700 16px var(--type);letter-spacing:.7px;text-transform:uppercase}
+.nav button.active,.nav button:hover{border-color:var(--red)}
+.header-right{display:flex;gap:14px;letter-spacing:normal}
+.signin,.race-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:11px 19px;font:700 16px var(--type);text-transform:uppercase;letter-spacing:.8px;background:#ed1b12;border:0;color:white;clip-path:polygon(0 0,100% 0,100% 72%,calc(100% - 10px) 100%,0 100%)}
+.signin{font-size:14px;padding:10px 16px;gap:8px}
+.signin span{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.race-btn:hover,.signin:hover{background:#ff3722}
+.demo-note{background:#1d1e22;color:#c6c7ca;font:10px var(--code);letter-spacing:1.7px;padding:5px}
+.hero{background:#0c0d10 url('/hero-car.webp') right 54%/70% auto no-repeat;height:clamp(320px,26vw,440px);border-bottom:3px solid var(--red)}
+.hero-overlay{background:linear-gradient(90deg,#0c0d10 30%,#0c0d10b0 39%,transparent 56%),linear-gradient(0deg,#0c0d10b0,transparent 22%)}
+.hero-inner{padding-top:clamp(28px,2.9vw,48px)}
+.kicker,.pass-id,.control-meta,.stat span,.event-date,footer,.data-update{font-family:var(--code);letter-spacing:1px}
+.kicker,.pass-id{display:flex;align-items:center;gap:12px;color:#ececef;font-size:12px}
+.checker{display:inline-block;width:48px;height:12px;background:repeating-conic-gradient(#f5f5f5 0 25%,transparent 0 50%) 0/12px 12px;transform:skew(-16deg)}
+.hero h1{line-height:.92;margin:18px 0;text-transform:uppercase;font-size:clamp(65px,6.85vw,110px);letter-spacing:-1.3px}
+.hero h1 span{display:block;font-size:.73em}
+.hero h1 em{display:block;font-style:italic;color:var(--red)}
+.hero h1 .long{font-size:.62em;max-width:48%;overflow-wrap:anywhere}
+.event-date{font-size:13px;color:#dadadd;text-transform:uppercase;margin-bottom:21px}
+.control-bar{border-color:var(--edge);padding:17px 0}.control-label{min-width:132px;align-items:center}.control-label strong{font:700 18px var(--type);text-transform:uppercase}
+.control-bar select,.pace-controls select,.pace-controls input:not([type=checkbox]),.filter-tools input,.filter-tools select,.driver-toggles button,.tools a,.tools button,.pages button,.modes button,.season button{background:#191a1e;border:1px solid #393b40;border-radius:3px;color:#eee}
+.control-bar select{padding:11px 32px 11px 14px}
+.tools button:hover,.modes .on,.season button:hover,.driver-toggles button.chosen{background:#351715;color:white;border-color:#ff291f}
+.select-wrap:after,.status-dot,.stat small,.footnote,.data-update,.section-head p,.atlas p,.season p,.zoom,.filter-tools label{color:#aeafb5}
+.stats{display:grid;gap:0;background:#16171a;border:1px solid var(--edge);margin:16px 0}
+.stat{border:0;border-right:1px solid var(--edge);border-radius:0;background:none;min-height:106px;padding:14px 22px;gap:4px}
+.stat:before{display:none}.stat span{color:#bdbfc5}.stat strong{font:italic 800 36px/1 var(--type);color:#fff;letter-spacing:.3px}.stat small{font-size:12px}
+.stat:nth-child(3) strong,.stat:nth-child(3) span{color:#ff493f}
+.panel,.atlas iframe{background:var(--metal);border:1px solid var(--edge);border-radius:3px}
+.panel h3{font:italic 800 24px/1.08 var(--type);text-transform:uppercase;border-left:4px solid var(--red);padding-left:11px}
+.toprow,td,th,footer{border-color:var(--edge)}.toprow:hover,tbody tr:hover{background:#242529}
+.driver-info b{font-size:14px}.driver-info small,.tools small,.limits{color:#bcbec3}.gap{color:#f2f2f2}
+.position{background:#232429}.meter{background:linear-gradient(90deg,#ff261b,#494b50,#3dddb2)}
+.zoom button,.demo-link,.season .picked button{color:#ff6258}
+.rbar i{background:#ff3028}
+.atlas.expanded,.nav.open{background:#101114}
+.atlas iframe{border-top:3px solid var(--red);background:#f1f5f4}
+.account{border:1px solid #47474b;border-top:4px solid var(--red);padding:0;max-width:calc(100vw - 26px);width:424px;background:#15161a;color:white;text-align:left}
+.account::backdrop{background:#030305c9;backdrop-filter:blur(6px)}
+.pass{padding:36px 32px 30px}.pass-id i{width:24px;height:13px}
+.pass h2{font:italic 800 42px/1 var(--type);text-transform:uppercase;margin:28px 0}
+.pass p{font:14px/1.5 'DM Sans';color:#c5c8cd}.pass .failed{color:#ff7970}
+.pass strong,.pass p{overflow-wrap:anywhere}
+.pass label{display:block;font:700 13px 'DM Sans';margin-bottom:16px;color:#ddd}
+.pass input{display:block;width:100%;padding:13px 40px 13px 12px;margin-top:6px;background:#0e0f12;color:white;border:1px solid #404145;border-radius:2px;font:15px 'DM Sans'}
+.pass input:focus{outline:1px solid var(--red)}
+.pass input:disabled{color:#aaa}
+.pass .race-btn{width:100%;margin-top:10px}.pass button:disabled{opacity:.6}
+.password{display:block;position:relative}
+.dismiss,.password button,.alternate{color:white;border:0;background:none;padding:8px}
+.dismiss,.password button{position:absolute;right:14px;top:14px}.password button{right:6px;top:6px}
+.alternate{display:block;margin:14px auto 0;font-size:14px;text-decoration:underline}
+@media(max-width:1000px){.nav{gap:12px}.nav button{font-size:14px}.brand{font-size:24px}.speedmark{width:26px}.header{padding:0 18px}.hero h1{font-size:6.9vw}.stat{border-bottom:1px solid var(--edge)}}
+@media(max-width:840px){.mobile-btn{display:block}.nav{display:none;position:absolute;top:69px;left:0;right:0;height:auto;flex-direction:column;padding:8px 22px;gap:0}.nav.open{display:flex;align-items:stretch}.nav button{height:44px;text-align:left}.hero{background-size:78% auto}}
+@media(max-width:720px){
+.header{padding:0 14px;height:61px}.brand{font-size:22px;gap:8px}.nav{top:60px}.signin{padding:9px 12px;font-size:13px}.signin span{max-width:72px}.header-right{gap:5px}
+.hero{height:390px;background-size:100% auto;background-position:center 109%}
+.hero-overlay{background:linear-gradient(180deg,#0c0d10 45%,transparent 69%,transparent 89%,#0c0d10)}
+.hero-inner{padding:18px}.hero h1{font-size:52px;margin:12px 0}.event-date{font-size:11px;margin-bottom:10px}
+.hero .race-btn{font-size:13px;padding:7px 12px}.hero h1 .long{max-width:100%;font-size:32px}
+.control-bar{gap:8px;padding:12px 0 0}.stat{padding:12px;min-height:90px}.stat strong{font-size:29px}.stat span{font-size:10px}
+.pass{padding:33px 22px 24px}.pass h2{font-size:35px}.panel h3{font-size:21px}}

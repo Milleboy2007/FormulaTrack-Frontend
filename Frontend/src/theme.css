@@ -1,0 +1,64 @@
+:root,body,.app{background:#080f21;color:#f3f6ff;font-family:'DM Sans',sans-serif}
+.header{background:#080f21;height:68px;border-color:#212d47}
+.nav button{font-size:14px;color:#b5bfda}
+.nav button:hover,.nav button.active{border-color:#ff3a99;color:white}
+.header-right{color:#98a7c8}
+.brand-red,.text-link,.hero h1 em{color:#ff439c}
+.brand{font-style:italic;font-weight:800}
+.hero{height:clamp(320px,27vw,415px);background:#080f21 url('/hero-car.webp') right 55%/68% auto no-repeat}
+.hero-overlay{background:linear-gradient(90deg,#080f21 12%,#080f21 32%,transparent 60%),linear-gradient(0deg,#080f21,transparent 32%),linear-gradient(180deg,#080f2166,transparent 40%)}
+.hero-inner{max-width:1450px;padding:clamp(26px,2.6vw,46px) clamp(20px,5vw,76px)}
+.hero h1{font-size:clamp(68px,6.4vw,94px);font-weight:800;font-style:italic;margin:16px 0;letter-spacing:-1px;line-height:.88}
+.hero p{font-size:14px;line-height:1.5;max-width:355px}
+.hero-cta{margin-top:16px;background:#ef2282;padding:11px 18px;border-radius:5px;letter-spacing:.5px}
+.hero-cta:hover{background:#cb186e}
+.kicker,.tools small{font-size:10px;font-weight:700;letter-spacing:2px;color:#ccb0ff}
+.kicker span{display:inline-block;width:25px;background:repeating-linear-gradient(115deg,#ff4199 0 4px,transparent 4px 7px);height:9px}
+.control-bar{background:transparent;gap:14px;padding:16px 0}
+.control-bar select,.pace-controls select,.pace-controls input:not([type=checkbox]){background:#111d35;color:#edf2ff;border-color:#2a3959;border-radius:7px}
+.select-wrap:after{content:'⌄';position:absolute;right:15px;top:10px;color:#bcceff;pointer-events:none}
+.stat,.panel,.atlas iframe{background:#101a31;border:1px solid #233250;border-radius:12px}
+.stat{min-height:120px;padding:18px;--accent:#ff479e}
+.stat:nth-child(2){--accent:#ba90ff}.stat:nth-child(3){--accent:#40ddf3}.stat:nth-child(4){--accent:#ffb961}
+.stat:before{background:var(--accent);width:55px;left:18px}
+.stat strong{font-size:38px;color:var(--accent)}
+.stat small,.stat span,.footnote,.section-head p,.data-update{color:#acbad6}
+.section-head{margin:24px 0 16px}.section-head h2,.tools h2{font:italic 800 clamp(32px,3.2vw,48px)/1 'Barlow Condensed';margin:0;text-transform:uppercase}
+.section-head p{margin:5px 0}
+.panel h3{font-size:24px;margin:0}
+.panel{padding:20px}
+.panel-heading{margin-bottom:16px}
+.p1,.p2,.p3{color:#081328!important}.p1{background:#ffcf58!important}.p2{background:#c6cfe1!important}.p3{background:#ef9c69!important}
+.demo-note{background:#211a40;color:#ddc7ff;text-align:center;padding:6px;font-size:12px}
+.demo-link{display:inline-block;margin-top:22px;color:#65def4}
+.pages,.tools,.modes{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pages{justify-content:flex-end;margin-top:18px;font-size:13px}.pages span,.tools>div{margin-right:auto}
+.pages button,.tools button,.tools a,.modes button,.season button{background:#182743;color:#d6dff7;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:8px;border:1px solid #374564;padding:9px 14px;border-radius:7px;text-decoration:none}
+.pages button:disabled{opacity:.4;cursor:default}
+.modes{margin-bottom:18px}.modes .on,.tools button:hover,.season button:hover{background:#52254f;color:#ff94cc;border-color:#cf488e}
+.atlas{padding:28px 0}.atlas iframe{width:100%;height:85vh;display:block}
+.atlas p,.season p{color:#b8c6de;font-size:13px;line-height:1.6}
+.atlas.expanded{position:fixed;inset:0;background:#080f21;z-index:10;padding:16px;display:flex;flex-direction:column}
+.atlas.expanded iframe{flex:1;min-height:0}
+.season td{text-align:center;font-variant-numeric:tabular-nums}
+.season .picked button{color:#44ecf5}
+.rbar{position:relative;display:inline-block;width:100px;margin-right:10px;height:12px;background:linear-gradient(90deg,transparent 49%,#bcc5dc 50%,transparent 51%)}
+.rbar i{height:100%;position:absolute;background:#c285ff}
+@media(max-width:1050px){.header-right{display:none}.nav button{font-size:12px}.control-bar{flex-wrap:wrap}.nav{gap:14px}.hero p{max-width:295px}}
+@media(max-width:720px){
+.header-right{display:flex;font-size:0}.nav{gap:0}.nav button{font-size:14px}
+.hero{height:380px;background-position:50% 108%;background-size:100% auto}
+.hero-overlay{background:linear-gradient(180deg,#080f21 0%,#080f21 45%,transparent 70%,transparent 85%,#080f21)}
+.hero h1{font-size:54px;margin:10px 0}.hero-inner{padding:20px}.hero p{display:none}.hero-cta{margin-top:12px;font-size:13px;padding:9px 12px}
+.stat{padding:14px;min-height:110px}.stat strong{font-size:30px}.panel{padding:15px}.content{padding:0 14px}
+.select-wrap,.season-select{min-width:0;flex:1}.season-select{flex:0 0 90px}.control-label{display:none}.control-meta{width:100%}
+.tools>div{width:100%}.two-col,.analysis-grid{grid-template-columns:minmax(0,1fr)}.panel h3{font-size:22px}
+}
+.meter{height:9px;border-radius:8px;margin:32px 8px 10px;position:relative;background:linear-gradient(90deg,#ff409a,#475271,#3dddb2)}
+.meter i{position:absolute;top:50%;width:16px;height:23px;border:3px solid #fff;background:#162039;border-radius:6px;transform:translate(-50%,-50%)}
+.limits{display:flex;justify-content:space-between;font-size:12px;color:#adbcd7;margin-bottom:28px}
+.zoom{display:flex;align-items:center;justify-content:space-between;color:#a5b6d3;font-size:12px}
+.zoom button{background:none;border:0;color:#59ddef;font-weight:700;padding:6px}
+.filter-tools,.atlas .modes{margin:16px 0}
+.filter-tools input,.filter-tools select{font:inherit;font-size:14px;background:#111d35;color:white;border:1px solid #374564;border-radius:7px;padding:10px;max-width:100%}
+.atlas.expanded{overflow:auto}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {raceUrl} from '../src/filter.js';
+import {raceUrl} from '../src/lib/atlas.js';
 const src='https://charts.mongodb.com/app/embed/dashboards?id=test&theme=dark';
 test('Session numérique, sans perte des options Atlas',()=>{
  const url=new URL(raceUrl(src,11731));

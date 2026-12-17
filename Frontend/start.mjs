@@ -26,12 +26,15 @@ const cwd=mkdtempSync(join(tmpdir(),'formulatrack-'));
 const link=join(cwd,'ingestion');
 symlinkSync(scripts,link,process.platform==='win32'?'junction':'dir');
 if(env.PYTHON_BIN&&env.PYTHON_BIN.match(/[\\/]/))env.PYTHON_BIN=resolve(backend,env.PYTHON_BIN);
+// Le frontend (http://localhost:5173) appelle l'API directement : on l'ajoute aux origines CORS du backend.
+const origin='http://localhost:5173';
+env.CORS_ORIGIN=[...new Set([...(env.CORS_ORIGIN||'').split(',').map(o=>o.trim()).filter(Boolean),origin])].join(',');
 const api=spawn(process.execPath,[join(backend,'dist/main.js')],{cwd,env,stdio:'inherit'});
-const front=spawn(process.execPath,[join(root,'node_modules/vite/bin/vite.js'),'--host','127.0.0.1','--strictPort'],{cwd:root,env:{...process.env,FT_BACKEND_URL:'http://127.0.0.1:'+port},stdio:'inherit'});
+const front=spawn(process.execPath,[join(root,'node_modules/vite/bin/vite.js'),'--strictPort'],{cwd:root,env:{...process.env,VITE_API_URL:'http://localhost:'+port},stdio:'inherit'});
 function stop(code=0){
  for(const child of [front,api])if(child.exitCode===null&&!child.killed)child.kill();
  process.exitCode=code||process.exitCode||0;
 }
 for(const child of [api,front]){child.on('exit',stop);child.on('error',()=>stop(1))}
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>stop());
-process.on('exit',()=>{try{unlinkSync(link);rmdirSync(cwd)}catch{}});
+process.on('exit',()=>{try{unlinkSync(link);rmdirSync(cwd)}catch{/* déjà supprimé */}});

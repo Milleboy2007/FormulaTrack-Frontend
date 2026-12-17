@@ -32,11 +32,11 @@ export function ResourceNotice({ resource, missing }) {
 const PAGE_SIZE = 10;
 
 /** Pagination locale d'un tableau ; children reçoit les lignes de la page courante. */
-export function Pager({ rows, children }) {
+export function Pager({ rows, children, label = 'pilote' }) {
   const [page, set] = useState(0);
   const max = Math.max(0, Math.ceil(rows.length / PAGE_SIZE) - 1), p = Math.min(page, max);
   return <>{children(rows.slice(p * PAGE_SIZE, p * PAGE_SIZE + PAGE_SIZE))}
-    <div className="pages"><span>{rows.length} pilotes</span>
+    <div className="pages"><span>{rows.length} {label}{rows.length >= 2 ? 's' : ''}</span>
       <button disabled={!p} aria-label="Page précédente" onClick={() => set(p - 1)}><ChevronLeft size={16}/></button>
       {p + 1} / {max + 1}
       <button disabled={p === max} aria-label="Page suivante" onClick={() => set(p + 1)}><ChevronRight size={16}/></button></div></>;

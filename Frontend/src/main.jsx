@@ -10,6 +10,7 @@ import './styles/style.css';
 import './styles/theme.css';
 import './styles/race.css';
 import './styles/paddock.css';
+import './styles/space.css';
 import { AuthProvider } from './auth/AuthContext.jsx';
 import App from './App.jsx';
 

@@ -64,8 +64,9 @@ async function readBody(response) {
  * @param {AbortSignal} [options.signal]
  * @param {boolean|string} [options.auth] true : jeton de session ; chaîne : jeton explicite ; false : aucun
  * @param {Record<number,string>} [options.messages] messages d'erreur propres à l'appel
+ * @param {boolean} [options.serverDetail] pour les erreurs 4xx métier (400, 403, 404, 409), afficher le détail du serveur
  */
-export async function request(path, { method = 'GET', body, signal, auth = true, messages = {} } = {}) {
+export async function request(path, { method = 'GET', body, signal, auth = true, messages = {}, serverDetail = false } = {}) {
   const token = typeof auth === 'string' ? auth : auth ? getToken() : '';
   if (auth && !token) throw new ApiError('Connectez-vous pour accéder aux courses.', { status: 401 });
 
@@ -101,7 +102,9 @@ export async function request(path, { method = 'GET', body, signal, auth = true,
   // Le backend répond en application/problem+json : { status, detail, errors? }
   const detail = typeof data?.detail === 'string' ? data.detail : '';
   if (response.status === 401 && auth === true && getToken() === token) notifyUnauthorized();
+  const useDetail = serverDetail && detail && [400, 403, 404, 409].includes(response.status);
   const message = messages[response.status]
+    || (useDetail && detail)
     || DEFAULT_MESSAGES[response.status]
     || (response.status === 400 && detail)
     || (response.status >= 500 ? 'Service indisponible. Réessaie plus tard.' : 'Erreur du serveur (' + response.status + ')');

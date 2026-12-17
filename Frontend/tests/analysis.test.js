@@ -24,6 +24,6 @@ test('paths match the latest NestJS controllers', () => {
   assert.equal(routes.sessions,'/api/v1/sessions?type=Race');
   assert.equal(routes.gold(9896),'/api/v1/sessions/9896/gold');
   assert.equal(routes.results(9896),'/api/v1/sessions/9896/resultats');
-  assert.equal(routes.laps(9896),'/api/v1/sessions/9896/tours');
+  assert.equal(routes.summary(9896),'/api/v1/sessions/9896/resume');
   assert.deepEqual(array({data:[1]}),[1]);
 });

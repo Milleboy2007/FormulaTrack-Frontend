@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeApiOrigin } from '../src/config.js';
 import { request } from '../src/api/client.js';
-import { adminApi, authApi, raceApi, routes } from '../src/api/index.js';
+import { adminApi, authApi, favoritesApi, profileApi, raceApi, routes, userLapApi } from '../src/api/index.js';
 import { decodeToken, isExpired, onUnauthorized, setToken } from '../src/api/session.js';
 
 const json = (body, status = 200, type = 'application/json') =>
@@ -24,7 +24,7 @@ test('Les routes suivent les contrôleurs NestJS v1', () => {
   assert.equal(routes.ingestionStart, '/api/v1/data-update/start');
 });
 
-test('Sessions, tours, pilotes et Grands Prix : toutes les pages, authentifiées', async t => {
+test('Sessions, événements, pilotes, circuits et Grands Prix : toutes les pages, authentifiées', async t => {
   setToken('test');
   t.after(() => setToken(null));
   t.mock.method(globalThis, 'fetch', async (path, options) => {
@@ -34,7 +34,7 @@ test('Sessions, tours, pilotes et Grands Prix : toutes les pages, authentifiées
     const page = Number(url.searchParams.get('page'));
     return json({ data: Array(page < 3 ? 100 : 1).fill(page), total: 201, page, limit: 100 });
   });
-  for (const rows of [await raceApi.grandPrix(), await raceApi.sessions(), await raceApi.laps(1), await raceApi.drivers()]) {
+  for (const rows of [await raceApi.grandPrix(), await raceApi.sessions(), await raceApi.events(1), await raceApi.drivers(), await raceApi.circuits()]) {
     assert.equal(rows.length, 201);
     assert.equal(rows.at(-1), 3);
   }
@@ -130,4 +130,66 @@ test('Une page HTML à la place du JSON signale une URL d’API erronée', async
   t.after(() => setToken(null));
   t.mock.method(globalThis, 'fetch', async () => new Response('<!doctype html><html></html>', { status: 200, headers: { 'Content-Type': 'text/html' } }));
   await assert.rejects(raceApi.results(1), /VITE_API_URL/);
+});
+
+test('Favoris : POST et DELETE sur /user/me/favoris/:type/:clé', async t => {
+  setToken('test');
+  t.after(() => setToken(null));
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (path, options) => {
+    calls.push(options.method + ' ' + path);
+    return json({ pilotes: ['max-verstappen'], circuits: [7], courses: [] });
+  });
+  await favoritesApi.add('pilotes', 'max-verstappen');
+  await favoritesApi.remove('circuits', 7);
+  await favoritesApi.add('courses', 9158);
+  assert.deepEqual(calls, [
+    'POST /api/v1/user/me/favoris/pilotes/max-verstappen',
+    'DELETE /api/v1/user/me/favoris/circuits/7',
+    'POST /api/v1/user/me/favoris/courses/9158',
+  ]);
+  assert.throws(() => favoritesApi.add('equipes', 'x'), /inconnu/);
+});
+
+test('Chronos utilisateur : création, comparaison filtrée et message du serveur', async t => {
+  setToken('test');
+  t.after(() => setToken(null));
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (path, options) => {
+    calls.push([options.method, path, options.body && JSON.parse(options.body)]);
+    if (path.includes('comparaison')) return problem(404, 'Aucun chrono enregistré pour votre compte sur le circuit #7');
+    return json({ _id: 'a', lapTime: 83.4, isPersonalBest: true }, 201);
+  });
+  await userLapApi.create({ circuitKey: 7, lapTime: 83.4 });
+  await assert.rejects(userLapApi.compare(7, 2025), /Aucun chrono enregistré/);
+  assert.deepEqual(calls[0], ['POST', '/api/v1/user-laps', { circuitKey: 7, lapTime: 83.4 }]);
+  assert.equal(calls[1][1], '/api/v1/user-laps/me/circuits/7/comparaison?year=2025');
+});
+
+test('Profil et comptes : PATCH limité au nom et au courriel, DELETE sans corps (204)', async t => {
+  setToken('test');
+  t.after(() => setToken(null));
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (path, options) => {
+    calls.push([options.method, path, options.body && JSON.parse(options.body)]);
+    return options.method === 'DELETE' ? new Response(null, { status: 204 }) : json({ name: 'A', email: 'a@b.ca' });
+  });
+  await profileApi.update({ name: 'A', email: 'a@b.ca', role: 'admin' });
+  await adminApi.updateUser('64f0c0ffee', { name: 'B', email: 'b@b.ca', passwordHash: 'x' });
+  assert.equal(await adminApi.removeUser('64f0c0ffee'), null);
+  assert.deepEqual(calls, [
+    ['PATCH', '/api/v1/user/me', { name: 'A', email: 'a@b.ca' }],
+    ['PATCH', '/api/v1/user/64f0c0ffee', { name: 'B', email: 'b@b.ca' }],
+    ['DELETE', '/api/v1/user/64f0c0ffee', undefined],
+  ]);
+});
+
+test('Comparaison de deux pilotes : une requête avec pilote1 et pilote2', async t => {
+  setToken('test');
+  t.after(() => setToken(null));
+  t.mock.method(globalThis, 'fetch', async path => {
+    assert.equal(path, '/api/v1/sessions/9158/comparaison?pilote1=max-verstappen&pilote2=lando-norris');
+    return json({ driver1: { laps: [] }, driver2: { laps: [] } });
+  });
+  await raceApi.comparison(9158, 'max-verstappen', 'lando-norris');
 });

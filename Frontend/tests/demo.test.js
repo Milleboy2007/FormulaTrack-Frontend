@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sample} from './fixtures.js';
-import {routes} from '../src/api.js';
+import {routes} from '../src/api/index.js';
 test('Les données de test séparent les courses',()=>{
  const sessions=sample(routes.sessions);
  assert.equal(new Set(sessions.map(s=>s.sessionKey)).size,sessions.length);

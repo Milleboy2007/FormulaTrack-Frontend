@@ -1,37 +1,78 @@
 # FormulaTrack • Interface de course
 
-Compatible avec Milleboy2007/FormulaTrack, branche develop, commit 9748c32b700f2c251625dc4da4d80db36b44cd85. Le projet contient uniquement le frontend et un lanceur local. L’API NestJS et son code Python restent dans le dépôt d’origine.
+Frontend React (Vite) de FormulaTrack. Il consomme l’API NestJS du dépôt `Milleboy2007/FormulaTrack` (branche `develop`), sous le préfixe `/api/v1`. L’API et le code Python d’ingestion restent dans ce dépôt d’origine.
 
-## Installation sous Windows
+## Démarrage local
 
-1. Extraire le dossier frontend à côté de backend dans FormulaTrack. Vérifier que le même dossier parent contient backend/src et frontend/src.
-2. Utiliser Node.js 24 et npm. Conserver la configuration existante dans backend/.env. Il faut MONGO_URI avec /f1app avant le point d’interrogation et un JWT_SECRET privé. Le port de l’API est 3001 par défaut. Aucun secret ne va dans frontend.
-3. Arrêter les autres serveurs FormulaTrack avant de démarrer les deux services. Dans PowerShell, depuis FormulaTrack, exécuter les commandes suivantes.
+Prérequis : Node.js 20.19 ou plus récent (22 recommandé) et une API NestJS qui tourne (port 3001 par défaut).
 
-    cd frontend
-    npm ci
-    npm start
+```powershell
+cd Frontend
+npm ci
+copy .env.example .env   # facultatif : FT_BACKEND_URL si l’API n’est pas sur 127.0.0.1:3001
+npm run dev
+```
 
-Ouvrir http://127.0.0.1:5173 une fois NestJS démarré. Fermer avec Ctrl+C. Le lanceur installe les dépendances Nest si nécessaire, compile l’API et crée un lien temporaire vers le dossier Python attendu par le service. Il ne change pas les sources de l’API. Pour utiliser un backend déjà démarré, lancer uniquement npm run dev. Le proxy utilise FT_BACKEND_URL dans frontend/.env si le serveur est ailleurs. Pour un déploiement, servir dist derrière un proxy /api vers NestJS.
+Ouvrir http://127.0.0.1:5173. En développement, le proxy Vite relaie `/api` vers `FT_BACKEND_URL` : aucune configuration CORS n’est nécessaire.
+
+`npm run dev:stack` lance en plus le backend, s’il se trouve dans un dossier `backend` voisin (`../backend` avec son `.env`). Le lanceur compile l’API sans modifier ses sources.
+
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | Serveur de développement avec proxy `/api` |
+| `npm test` | Tests unitaires (`node --test`) |
+| `npm run lint` | ESLint (règles React et hooks) |
+| `npm run build` | Build de production dans `dist/` |
+| `npm run check` | Lint, tests et build en une fois |
+
+## Déploiement sur Render
+
+Le fichier `render.yaml` à la racine du dépôt décrit un site statique.
+
+1. Dans Render, choisir **New > Blueprint** et sélectionner ce dépôt. On peut aussi créer un *Static Site* à la main avec : Root Directory `Frontend`, Build Command `npm ci --include=dev && npm run build`, Publish Directory `dist`, et la règle de réécriture `/*` → `/index.html`.
+2. Définir **`VITE_API_URL`** avec l’URL publique de l’API, sans `/api` final (par exemple `https://formulatrack-api.onrender.com`). Cette variable est lue **au build** : il faut redéployer après chaque modification.
+3. Côté backend (service Render de l’API), ajouter l’URL du site dans **`CORS_ORIGIN`**, par exemple `https://formulatrack-frontend.onrender.com`. Plusieurs origines se séparent par des virgules. Sans cette étape, le navigateur bloque toutes les requêtes.
+
+Si l’API dort (offre gratuite de Render), la première requête peut prendre près d’une minute. Le client attend jusqu’à 90 s avant d’afficher une erreur.
+
+## Organisation du code
+
+```
+src/
+  main.jsx, App.jsx        point d’entrée, garde d’authentification
+  config.js                variables d’environnement (URL de l’API, Atlas)
+  api/                     tout ce qui parle au backend
+    client.js              fetch, jeton, délai, erreurs problem+json, pagination
+    endpoints.js           chemins des contrôleurs NestJS
+    index.js               services : authApi, raceApi, adminApi
+    session.js             stockage du JWT et notification des 401
+  auth/                    contexte d’authentification et page de connexion
+  hooks/                   useResource (chargement annulable), useRaceCatalog
+  components/              UI partagée : ui/, charts/, layout/, Portrait, Board
+  features/                une page par onglet : overview, results, analytics, pace, atlas, admin, race
+  lib/                     fonctions pures testées (analyses, courses, pilotes, filtre Atlas)
+  styles/                  feuilles CSS (l’ordre d’import compte)
+tests/                     tests unitaires node:test
+```
+
+Règles suivies :
+
+- Les composants n’appellent jamais `fetch` directement. Ils passent par les services de `api/`.
+- Toute requête est annulée quand la course ou l’onglet change (`AbortController`).
+- Les calculs sont des fonctions pures dans `lib/` ou `features/*/*.js`, et ils sont testés.
 
 ## Utilisation
 
-Créer un compte ou se connecter. Le jeton est conservé en mémoire. Actualiser la page demande une nouvelle connexion. Le bouton dans l’en-tête déconnecte le compte. Le choix Administration exige un compte avec le rôle admin. La connexion ouvre le tableau administrateur dès que le serveur confirme les droits. L’onglet Atlas reste un service externe indépendant.
+Créer un compte ou se connecter. Le jeton est conservé dans l’onglet (`sessionStorage`) : une actualisation garde la session, et la fermeture de l’onglet la termine. Toute réponse 401 de l’API ramène à l’écran de connexion. Le choix Administration exige un compte avec le rôle admin, confirmé par `GET /api/v1/auth/whoami`.
 
-Choisir une saison et une course. Classement affiche les résultats paginés et les positions en fin de tour. Analyses Gold utilise /api/v1/sessions/{sessionKey}/gold. Comparaison récupère toutes les pages de tours et mesure la régularité de deux pilotes. Atlas applique le filtre sessionKey si le champ est autorisé dans Charts.
+Choisir une saison et une course. Classement affiche les résultats et les positions en fin de tour. Analyses Gold utilise `/api/v1/sessions/{sessionKey}/gold`. Comparaison récupère toutes les pages de tours (100 par page) et mesure la régularité de deux pilotes. Atlas applique le filtre `sessionKey` si le champ est autorisé dans Charts.
 
 ## Administration et collecte
 
-Seuls les comptes ayant déjà le rôle admin dans le backend voient Admin. Le bouton de lancement demande confirmation puis déclenche POST /api/v1/data-update/start. Cette opération peut écrire dans MongoDB. GET /api/v1/data-update/status retourne le processus courant et la dernière exécution. Les graphiques locaux gardent jusqu’à 50 exécutions observées pendant la visite. L’historique complet dépend du tableau Admin dans Atlas. L’intégration publique de ingestion_runs est bloquée selon les paramètres fournis. Utiliser le lien Atlas avec un compte autorisé. Un iframe public ne protège pas les données par le rôle NestJS.
+Seuls les comptes qui ont déjà le rôle admin dans le backend voient l’onglet Admin. Le bouton de lancement demande une confirmation, puis appelle `POST /api/v1/data-update/start`. Cette opération peut écrire dans MongoDB. `GET /api/v1/data-update/status` est interrogé toutes les 12 s. Les graphiques locaux gardent jusqu’à 50 exécutions observées pendant la visite. L’historique complet se trouve dans le tableau Admin d’Atlas.
 
-Pour la collecte, installer requests, pandas, numpy, pymongo et python-dotenv dans le Python du backend. Indiquer au besoin le chemin absolu de python.exe dans PYTHON_BIN du backend. Le cron du dépôt est prévu le lundi à 8 h à Toronto si le serveur fonctionne. Éviter une deuxième tâche Windows. Le script du dépôt lance déjà Gold. Un code de sortie 0 ne garantit pas que chaque session a réussi. Vérifier failedSessions et updatedAt.
-
-## Vérification
-
-npm test exécute les tests unitaires. npm run build produit dist. Les essais navigateur ont utilisé NestJS develop et une base MongoDB locale avec des données synthétiques. La commande de collecte était simulée pour éviter une ingestion réelle. Les autorisations Atlas et la base distante restent à vérifier dans votre environnement.
+Pour la collecte, installer requests, pandas, numpy, pymongo et python-dotenv dans le Python du backend (voir `PYTHON_BIN`). Un code de sortie 0 ne garantit pas que chaque session a réussi : vérifier `failedSessions` et `updatedAt`.
 
 ## Photos des pilotes
 
-Le frontend associe les photos aux pilotes par driverKey. Les portraits de public/pilotes viennent des médias de Formula 1 et des liens headshot_url fournis par OpenF1. Les adresses d’origine figurent dans public/pilotes/sources.json. Une même photo peut illustrer plusieurs saisons. La combinaison visible peut donc différer de l’écurie à la date de la course.
-
-Si aucun portrait local ne correspond, le frontend utilise pictureUrl de la route /api/v1/pilotes, puis les initiales si la photo est absente ou inaccessible. La source des résultats et le backend restent inchangés.
+Les portraits de `public/pilotes` sont associés aux pilotes par `driverKey`. Les sources sont listées dans `public/pilotes/sources.json`. Sans portrait local, le frontend utilise `pictureUrl` de `/api/v1/pilotes`, puis les initiales.

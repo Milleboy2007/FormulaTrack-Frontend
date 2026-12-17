@@ -34,4 +34,4 @@ function stop(code=0){
 }
 for(const child of [api,front]){child.on('exit',stop);child.on('error',()=>stop(1))}
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>stop());
-process.on('exit',()=>{try{unlinkSync(link);rmdirSync(cwd)}catch{}});
+process.on('exit',()=>{try{unlinkSync(link);rmdirSync(cwd)}catch{/* déjà supprimé */}});

@@ -1,0 +1,38 @@
+# Blueprint Render : site statique du frontend FormulaTrack.
+# Dans Render : New > Blueprint, choisir ce dépôt, puis renseigner VITE_API_URL.
+services:
+  - type: web
+    name: formulatrack-frontend
+    runtime: static
+    rootDir: Frontend
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: dist
+    envVars:
+      # URL publique de l'API NestJS, sans /api (ex. https://formulatrack-api.onrender.com).
+      # Lue au build : redéployer après chaque modification.
+      - key: VITE_API_URL
+        sync: false
+      - key: NODE_VERSION
+        value: "22"
+    headers:
+      # Fichiers fingerprintés par Vite : cache long sans risque.
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+    routes:
+      # Application monopage : toute URL inconnue renvoie index.html.
+      - type: rewrite
+        source: /*
+        destination: /index.html
